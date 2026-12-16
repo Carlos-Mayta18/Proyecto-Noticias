@@ -26,12 +26,19 @@ def _load_credential(
     service_account_path: str | None,
 ) -> credentials.Base:
     if service_account_json:
-        raw = service_account_json.strip()
+        raw = service_account_json.lstrip("\ufeff").strip()
         try:
             info = json.loads(raw)
         except json.JSONDecodeError:
-            decoded = base64.b64decode(raw).decode("utf-8")
-            info = json.loads(decoded)
+            try:
+                decoded = base64.b64decode(raw).decode("utf-8").lstrip("\ufeff").strip()
+                info = json.loads(decoded)
+            except Exception as exc:
+                raise ValueError(
+                    "FIREBASE_SERVICE_ACCOUNT_JSON no es un JSON válido ni Base64 válido. "
+                    "Asegúrate de pegar el contenido completo del archivo .json descargado "
+                    "de Firebase (debe empezar con '{' y terminar con '}')."
+                ) from exc
         return credentials.Certificate(info)
 
     if service_account_path:
