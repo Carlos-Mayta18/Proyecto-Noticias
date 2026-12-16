@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/peru_brand_widgets.dart';
 import '../../data/models/news_category.dart';
 
 class CategoryFilterBar extends StatelessWidget {
@@ -18,7 +19,7 @@ class CategoryFilterBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return SizedBox(
-      height: 52,
+      height: 58,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -31,17 +32,32 @@ class CategoryFilterBar extends StatelessWidget {
           return FilterChip(
             selected: isSelected,
             showCheckmark: false,
-            avatar: Icon(
-              category.icon,
-              size: 16,
-              color: isSelected
-                  ? Colors.white
-                  : (isDark ? Colors.grey.shade300 : category.color),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            elevation: isSelected ? 2 : 0,
+            pressElevation: 2,
+            shadowColor: category.color.withValues(alpha: 0.3),
+            avatar: Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? Colors.white.withValues(alpha: 0.22)
+                    : category.color.withValues(alpha: isDark ? 0.24 : 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                category.icon,
+                size: 14,
+                color: isSelected
+                    ? Colors.white
+                    : (isDark ? Colors.white : category.color),
+              ),
             ),
             label: Text(
               category.label,
               style: TextStyle(
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                fontSize: 13.5,
                 color: isSelected
                     ? Colors.white
                     : theme.colorScheme.onSurface,
@@ -49,14 +65,15 @@ class CategoryFilterBar extends StatelessWidget {
             ),
             selectedColor: category.color,
             backgroundColor: isDark
-                ? const Color(0xFF1F2430)
+                ? const Color(0xFF1F1B1A)
                 : Colors.white,
             side: BorderSide(
               color: isSelected
                   ? category.color
                   : (isDark
-                      ? const Color(0xFF2D3342)
-                      : const Color(0xFFE5E7EB)),
+                      ? const Color(0xFF332C2A)
+                      : PeruColors.warmBorder),
+              width: isSelected ? 1.2 : 1,
             ),
             onSelected: (_) => onSelected(category),
           );

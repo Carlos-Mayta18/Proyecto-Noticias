@@ -1,30 +1,33 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/peru_brand_widgets.dart';
+
 class AppTheme {
   AppTheme._();
 
-  static const Color _brandRed = Color(0xFFC81E2B);
-  static const Color _surfaceLight = Color(0xFFF6F7F9);
   static const Color _cardLight = Color(0xFFFFFFFF);
-  static const Color _surfaceDark = Color(0xFF0F1115);
-  static const Color _cardDark = Color(0xFF181C23);
+  static const Color _surfaceDark = Color(0xFF12100F);
+  static const Color _cardDark = Color(0xFF1C1918);
 
   static ThemeData get light {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: _brandRed,
+      seedColor: PeruColors.crimson,
+      primary: PeruColors.crimson,
+      secondary: PeruColors.intiGold,
       brightness: Brightness.light,
-      surface: _surfaceLight,
+      surface: PeruColors.warmPaper,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: _surfaceLight,
+      scaffoldBackgroundColor: PeruColors.warmPaper,
       appBarTheme: const AppBarTheme(
         backgroundColor: _cardLight,
-        foregroundColor: Color(0xFF111827),
+        foregroundColor: PeruColors.warmInk,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 1.5,
+        surfaceTintColor: Colors.transparent,
         centerTitle: false,
       ),
       cardTheme: CardThemeData(
@@ -32,13 +35,19 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFE5E7EB)),
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: PeruColors.warmBorder),
         ),
       ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
         ),
       ),
     );
@@ -46,7 +55,9 @@ class AppTheme {
 
   static ThemeData get dark {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: _brandRed,
+      seedColor: PeruColors.crimson,
+      primary: const Color(0xFFE5485D),
+      secondary: const Color(0xFFE8A04C),
       brightness: Brightness.dark,
       surface: _surfaceDark,
     );
@@ -57,9 +68,10 @@ class AppTheme {
       scaffoldBackgroundColor: _surfaceDark,
       appBarTheme: const AppBarTheme(
         backgroundColor: _cardDark,
-        foregroundColor: Color(0xFFF9FAFB),
+        foregroundColor: Color(0xFFFBF8F5),
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 1.5,
+        surfaceTintColor: Colors.transparent,
         centerTitle: false,
       ),
       cardTheme: CardThemeData(
@@ -67,13 +79,19 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF262B36)),
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Color(0xFF2D2725)),
         ),
       ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
         ),
       ),
     );

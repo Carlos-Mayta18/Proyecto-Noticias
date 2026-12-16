@@ -6,11 +6,41 @@ import logging
 import sys
 
 from src.ai_processor import GeminiNewsProcessor
-from src.config import Settings, configure_logging
-from src.feeds import fetch_all_articles
+from src.config import VALID_CATEGORIES, Settings, configure_logging
+from src.feeds import RawArticle, fetch_all_articles
 from src.firestore_client import FirestoreNewsRepository
 
 logger = logging.getLogger(__name__)
+
+
+def _select_balanced_candidates(
+    articles: list[RawArticle],
+    limit: int,
+) -> list[RawArticle]:
+    """Intercala noticias nuevas entre las 4 verticales para poblar todas las categorías."""
+    buckets: dict[str, list[RawArticle]] = {cat: [] for cat in VALID_CATEGORIES}
+    other: list[RawArticle] = []
+
+    for article in articles:
+        if article.default_category in buckets:
+            buckets[article.default_category].append(article)
+        else:
+            other.append(article)
+
+    selected: list[RawArticle] = []
+    while len(selected) < limit:
+        added_any = False
+        for cat in VALID_CATEGORIES:
+            if buckets[cat] and len(selected) < limit:
+                selected.append(buckets[cat].pop(0))
+                added_any = True
+        if not added_any:
+            break
+
+    if len(selected) < limit and other:
+        selected.extend(other[: limit - len(selected)])
+
+    return selected
 
 
 def run_pipeline() -> int:
@@ -52,7 +82,7 @@ def run_pipeline() -> int:
         )
 
     new_articles = [a for a in articles if a.url_hash not in existing_hashes]
-    candidates = new_articles[: settings.max_articles_per_run]
+    candidates = _select_balanced_candidates(new_articles, settings.max_articles_per_run)
     logger.info(
         "Artículos nuevos disponibles: %d | A procesar en esta corrida: %d",
         len(new_articles),

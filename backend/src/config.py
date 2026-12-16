@@ -36,11 +36,11 @@ class Settings:
         if target_env.exists():
             load_dotenv(dotenv_path=target_env, override=False)
 
-        raw_max = os.getenv("MAX_ARTICLES_PER_RUN", "15").strip()
+        raw_max = os.getenv("MAX_ARTICLES_PER_RUN", "25").strip()
         try:
             max_articles = max(1, int(raw_max))
         except ValueError:
-            max_articles = 15
+            max_articles = 25
 
         return cls(
             gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),

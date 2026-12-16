@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/ad_config.dart';
+import '../../core/widgets/peru_brand_widgets.dart';
 import '../../data/models/news_article.dart';
 import '../../data/models/news_category.dart';
 import '../../data/repositories/news_repository.dart';
@@ -126,9 +127,8 @@ class _FeedScreenState extends State<FeedScreen> {
   String _formatFriendlyError(Object error) {
     final text = error.toString();
     if (text.contains('failed-precondition') || text.contains('index')) {
-      return 'Firestore está creando el índice para esta consulta. '
-          'Asegúrate de crear los índices de firebase/firestore.indexes.json '
-          'e intenta de nuevo en unos momentos.';
+      return 'Firestore está preparando el índice para esta categoría. '
+          'Espera un momento e intenta de nuevo.';
     }
     if (text.contains('permission-denied')) {
       return 'Permiso denegado por Firestore. Verifica que las reglas de '
@@ -158,67 +158,78 @@ class _FeedScreenState extends State<FeedScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight + 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.bolt_rounded,
-                color: Colors.white,
-                size: 19,
-              ),
+            const SafeArea(
+              bottom: false,
+              child: PeruFlagRibbon(height: 3.5),
             ),
-            const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Al Grano Perú',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 18,
-                    height: 1.1,
-                  ),
+            Expanded(
+              child: AppBar(
+                primary: false,
+                title: Row(
+                  children: [
+                    const PeruBrandMark(size: 36),
+                    const SizedBox(width: 11),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Al Grano Perú',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 18.5,
+                            letterSpacing: -0.3,
+                            height: 1.05,
+                          ),
+                        ),
+                        Text(
+                          'Noticias en 3 puntos, sin clickbait',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                Text(
-                  'Noticias sin clickbait',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                actions: [
+                  IconButton(
+                    tooltip: 'Actualizar noticias',
+                    onPressed: _loadInitial,
+                    icon: const Icon(Icons.refresh_rounded),
                   ),
-                ),
-              ],
+                  IconButton(
+                    tooltip: widget.isDarkMode ? 'Modo claro' : 'Modo oscuro',
+                    onPressed: widget.onToggleTheme,
+                    icon: Icon(
+                      widget.isDarkMode
+                          ? Icons.wb_sunny_rounded
+                          : Icons.nightlight_round,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Acerca de y Legal',
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LegalScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.info_outline_rounded),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            tooltip: widget.isDarkMode ? 'Modo claro' : 'Modo oscuro',
-            onPressed: widget.onToggleTheme,
-            icon: Icon(
-              widget.isDarkMode
-                  ? Icons.light_mode_outlined
-                  : Icons.dark_mode_outlined,
-            ),
-          ),
-          IconButton(
-            tooltip: 'Acerca de y Legal',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const LegalScreen(),
-                ),
-              );
-            },
-            icon: const Icon(Icons.info_outline_rounded),
-          ),
-        ],
       ),
       body: Center(
         child: ConstrainedBox(
@@ -231,6 +242,7 @@ class _FeedScreenState extends State<FeedScreen> {
               ),
               Expanded(
                 child: RefreshIndicator(
+                  color: PeruColors.crimson,
                   onRefresh: _loadInitial,
                   child: _buildBody(theme),
                 ),
@@ -238,6 +250,80 @@ class _FeedScreenState extends State<FeedScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildGreetingHeader(ThemeData theme) {
+    final isDark = theme.brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [const Color(0xFF281A1B), const Color(0xFF1F1917)]
+              : [const Color(0xFFFFF4F0), const Color(0xFFFFFBF6)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFF3E292A)
+              : PeruColors.crimson.withValues(alpha: 0.16),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      buildPeruGreeting(),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${buildSpanishTodayLabel()} · ${_selectedCategory.subtitle}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: PeruColors.crimson.withValues(
+                    alpha: isDark ? 0.28 : 0.1,
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  '${_articles.length} ${_articles.length == 1 ? 'nota' : 'notas'}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: isDark ? Colors.white : PeruColors.crimson,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const AndeanAccentStrip(height: 7),
+        ],
       ),
     );
   }
@@ -256,15 +342,24 @@ class _FeedScreenState extends State<FeedScreen> {
       return ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          const SizedBox(height: 48),
-          Icon(
-            Icons.cloud_off_rounded,
-            size: 56,
-            color: theme.colorScheme.onSurfaceVariant,
+          const SizedBox(height: 44),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: PeruColors.crimson.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.cloud_off_rounded,
+                size: 44,
+                color: PeruColors.crimson,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           Text(
-            'Ups, algo salió mal',
+            'Ups, no pudimos cargar el resumen',
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
@@ -295,15 +390,24 @@ class _FeedScreenState extends State<FeedScreen> {
       return ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          const SizedBox(height: 56),
-          Icon(
-            Icons.article_outlined,
-            size: 56,
-            color: theme.colorScheme.onSurfaceVariant,
+          const SizedBox(height: 52),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: _selectedCategory.color.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                _selectedCategory.icon,
+                size: 44,
+                color: _selectedCategory.color,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           Text(
-            'Aún no hay noticias en ${_selectedCategory.label}',
+            'Aún no hay notas en ${_selectedCategory.label}',
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
@@ -311,7 +415,7 @@ class _FeedScreenState extends State<FeedScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Desliza hacia abajo para actualizar o prueba con otra categoría.',
+            'Desliza hacia abajo para actualizar o explora otra sección del Perú.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -322,23 +426,29 @@ class _FeedScreenState extends State<FeedScreen> {
     }
 
     final feedItems = _buildFeedItems();
-    final extraFooter = _isLoadingMore ? 1 : 0;
+    // +1 para el banner de saludo arriba, +1 opcional para spinner de carga
+    final totalCount = 1 + feedItems.length + (_isLoadingMore ? 1 : 0);
 
     return ListView.separated(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-      itemCount: feedItems.length + extraFooter,
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+      itemCount: totalCount,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        if (index >= feedItems.length) {
+        if (index == 0) {
+          return _buildGreetingHeader(theme);
+        }
+
+        final itemIndex = index - 1;
+        if (itemIndex >= feedItems.length) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Center(child: CircularProgressIndicator()),
           );
         }
 
-        final item = feedItems[index];
+        final item = feedItems[itemIndex];
         if (item.isAd) {
           return const InlineBannerAd();
         }

@@ -9,7 +9,7 @@ on:
       max_articles:
         description: "Máximo de noticias nuevas a procesar en esta corrida"
         required: false
-        default: "15"
+        default: "25"
         type: string
       dry_run:
         description: "Modo prueba (true = no escribe en Firestore)"
@@ -50,7 +50,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-          MAX_ARTICLES_PER_RUN: ${{ inputs.max_articles || '15' }}
+          MAX_ARTICLES_PER_RUN: ${{ inputs.max_articles || '25' }}
           DRY_RUN: ${{ inputs.dry_run || false }}
           LOG_LEVEL: INFO
         run: python -m src.main
