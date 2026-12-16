@@ -220,19 +220,24 @@ class _FeedScreenState extends State<FeedScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          CategoryFilterBar(
-            selected: _selectedCategory,
-            onSelected: _onCategoryChanged,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Column(
+            children: [
+              CategoryFilterBar(
+                selected: _selectedCategory,
+                onSelected: _onCategoryChanged,
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _loadInitial,
+                  child: _buildBody(theme),
+                ),
+              ),
+            ],
           ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _loadInitial,
-              child: _buildBody(theme),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

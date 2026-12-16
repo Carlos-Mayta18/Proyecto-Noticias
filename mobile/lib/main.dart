@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -7,12 +8,43 @@ import 'core/theme/app_theme.dart';
 import 'data/repositories/news_repository.dart';
 import 'features/feed/feed_screen.dart';
 
+FirebaseOptions? _webFirebaseOptionsFromEnv() {
+  const apiKey = String.fromEnvironment('FIREBASE_API_KEY');
+  const appId = String.fromEnvironment('FIREBASE_APP_ID');
+  const messagingSenderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
+  const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+  const storageBucket = String.fromEnvironment('FIREBASE_STORAGE_BUCKET');
+
+  if (apiKey.isEmpty || appId.isEmpty || messagingSenderId.isEmpty || projectId.isEmpty) {
+    return null;
+  }
+
+  return const FirebaseOptions(
+    apiKey: apiKey,
+    appId: appId,
+    messagingSenderId: messagingSenderId,
+    projectId: projectId,
+    storageBucket: storageBucket,
+  );
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   String? firebaseInitError;
   try {
-    await Firebase.initializeApp();
+    if (kIsWeb) {
+      final webOptions = _webFirebaseOptionsFromEnv();
+      if (webOptions == null) {
+        throw StateError(
+          'En Web pasa FIREBASE_API_KEY, FIREBASE_APP_ID, '
+          'FIREBASE_MESSAGING_SENDER_ID y FIREBASE_PROJECT_ID con --dart-define.',
+        );
+      }
+      await Firebase.initializeApp(options: webOptions);
+    } else {
+      await Firebase.initializeApp();
+    }
   } catch (error) {
     firebaseInitError = error.toString();
   }
