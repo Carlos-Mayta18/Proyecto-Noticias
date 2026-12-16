@@ -97,7 +97,6 @@ class FirestoreNewsRepository:
             "category": summary.category,
             "headline": summary.headline,
             "bullet_points": summary.bullet_points,
-            "image_url": article.image_url,
             "alert_topics": summary.alert_topics,
             "published_at": article.published_at,
             "created_at": now_utc,
@@ -105,11 +104,10 @@ class FirestoreNewsRepository:
         }
         self._collection.document(article.url_hash).set(doc_payload)
         logger.info(
-            "Guardada [%s] %s (%s) | img=%s | topics=%s",
+            "Guardada [%s] %s (%s) | topics=%s",
             summary.category,
             summary.headline,
             article.source_name,
-            bool(article.image_url),
             summary.alert_topics,
         )
 
@@ -127,7 +125,6 @@ class FirestoreNewsRepository:
             notification=messaging.Notification(
                 title=summary.headline,
                 body=body_preview,
-                image=article.image_url,
             ),
             data={
                 "url_hash": article.url_hash,

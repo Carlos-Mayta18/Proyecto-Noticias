@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from src.ai_processor import NewsSummarySchema
 from src.dedup import compute_url_hash, normalize_url
-from src.feeds import _extract_image_url, strip_html
+from src.feeds import strip_html
 
 
 class TestDedup(unittest.TestCase):
@@ -28,18 +28,6 @@ class TestFeedsHelpers(unittest.TestCase):
     def test_strip_html_cleans_tags_and_entities(self) -> None:
         raw = "<p>Sedapal anunci&oacute; <strong>corte de agua</strong> en   Lima.</p>"
         self.assertEqual(strip_html(raw), "Sedapal anunció corte de agua en Lima.")
-
-    def test_extract_image_url_from_media_content(self) -> None:
-        entry = {
-            "media_content": [
-                {"url": "https://elcomercio.pe/resizer/foto.jpg", "type": "image/jpeg"}
-            ]
-        }
-        self.assertEqual(_extract_image_url(entry), "https://elcomercio.pe/resizer/foto.jpg")
-
-    def test_extract_image_url_from_html_summary(self) -> None:
-        entry = {"summary": '<p><img src="https://rpp.pe/img/nota.png" /> Texto</p>'}
-        self.assertEqual(_extract_image_url(entry), "https://rpp.pe/img/nota.png")
 
 
 class TestNewsSummarySchema(unittest.TestCase):

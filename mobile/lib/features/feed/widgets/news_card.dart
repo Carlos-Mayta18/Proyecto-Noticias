@@ -80,116 +80,17 @@ class NewsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Franja superior de color según categoría
-          Container(
-            height: 4,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  accent,
-                  accent.withValues(alpha: 0.45),
-                ],
-              ),
-            ),
+          // Cabecera editorial vectorial propia (100% libre de derechos de terceros)
+          _EditorialCategoryHeader(
+            article: article,
+            accent: accent,
+            isDark: isDark,
           ),
-          // Imagen principal de la noticia (si el RSS la proporciona)
-          if (article.imageUrl != null)
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Image.network(
-                article.imageUrl!,
-                fit: BoxFit.cover,
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Container(
-                    color: isDark
-                        ? const Color(0xFF26211F)
-                        : const Color(0xFFF0EAE1),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.image_outlined,
-                      size: 32,
-                      color: theme.colorScheme.onSurfaceVariant.withValues(
-                        alpha: 0.35,
-                      ),
-                    ),
-                  );
-                },
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
-            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Encabezado: badge de categoría + hora relativa
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: isDark ? 0.24 : 0.11),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            article.category.icon,
-                            size: 14,
-                            color: isDark ? Colors.white : accent,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            article.category.label,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: isDark ? Colors.white : accent,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.1,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest
-                            .withValues(alpha: isDark ? 0.45 : 0.55),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.schedule_rounded,
-                            size: 12,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            formatTimeAgo(article.publishedAt),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
                 // Titular directo y sin clickbait
                 Text(
                   article.headline,
@@ -333,4 +234,157 @@ class NewsCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _EditorialCategoryHeader extends StatelessWidget {
+  const _EditorialCategoryHeader({
+    required this.article,
+    required this.accent,
+    required this.isDark,
+  });
+
+  final NewsArticle article;
+  final Color accent;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [
+                  accent.withValues(alpha: 0.34),
+                  accent.withValues(alpha: 0.14),
+                ]
+              : [
+                  accent.withValues(alpha: 0.14),
+                  accent.withValues(alpha: 0.04),
+                ],
+        ),
+        border: Border(
+          bottom: BorderSide(
+            color: accent.withValues(alpha: isDark ? 0.28 : 0.14),
+          ),
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _EditorialPatternPainter(
+                color: accent.withValues(alpha: isDark ? 0.14 : 0.08),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -10,
+            top: -12,
+            child: Icon(
+              article.category.icon,
+              size: 74,
+              color: accent.withValues(alpha: isDark ? 0.14 : 0.09),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accent,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        article.category.icon,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        article.category.label,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? Colors.black.withValues(alpha: 0.28)
+                        : Colors.white.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.schedule_rounded,
+                        size: 12,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        formatTimeAgo(article.publishedAt),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditorialPatternPainter extends CustomPainter {
+  const _EditorialPatternPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    const spacing = 22.0;
+    for (var x = 8.0; x < size.width; x += spacing) {
+      final path = Path()
+        ..moveTo(x, size.height * 0.5 - 3)
+        ..lineTo(x + 3, size.height * 0.5)
+        ..lineTo(x, size.height * 0.5 + 3)
+        ..lineTo(x - 3, size.height * 0.5)
+        ..close();
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _EditorialPatternPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
