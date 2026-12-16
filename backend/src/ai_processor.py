@@ -15,6 +15,15 @@ from src.feeds import RawArticle
 logger = logging.getLogger(__name__)
 
 CategoryLiteral = Literal["economia", "alertas", "deportes", "actualidad"]
+AlertTopicLiteral = Literal[
+    "afp_cts",
+    "dolar",
+    "cortes_servicios",
+    "transito_clima",
+    "seleccion",
+    "liga1",
+    "urgente_peru",
+]
 
 
 class NewsSummarySchema(BaseModel):
@@ -35,6 +44,11 @@ class NewsSummarySchema(BaseModel):
         min_length=3,
         max_length=3,
         description="Exactamente 3 puntos clave concretos y verificables.",
+    )
+    alert_topics: list[AlertTopicLiteral] = Field(
+        default_factory=list,
+        max_length=2,
+        description="De 0 a 2 sectores específicos de notificación push si la noticia amerita alerta.",
     )
 
     @field_validator("headline")

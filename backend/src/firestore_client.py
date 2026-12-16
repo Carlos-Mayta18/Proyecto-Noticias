@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Iterable
 
 import firebase_admin
-from firebase_admin import credentials, firestore
+from firebase_admin import credentials, firestore, messaging
 
 from src.ai_processor import NewsSummarySchema
 from src.config import BACKEND_ROOT
@@ -97,14 +97,49 @@ class FirestoreNewsRepository:
             "category": summary.category,
             "headline": summary.headline,
             "bullet_points": summary.bullet_points,
+            "image_url": article.image_url,
+            "alert_topics": summary.alert_topics,
             "published_at": article.published_at,
             "created_at": now_utc,
             "is_active": True,
         }
         self._collection.document(article.url_hash).set(doc_payload)
         logger.info(
-            "Guardada [%s] %s (%s)",
+            "Guardada [%s] %s (%s) | img=%s | topics=%s",
             summary.category,
             summary.headline,
             article.source_name,
+            bool(article.image_url),
+            summary.alert_topics,
         )
+
+    def send_topic_alert(
+        self,
+        topic_slug: str,
+        article: RawArticle,
+        summary: NewsSummarySchema,
+    ) -> bool:
+        """Envía una notificación push vía FCM al tópico específico del sector."""
+        fcm_topic = f"topic_{topic_slug}"
+        body_preview = summary.bullet_points[0] if summary.bullet_points else ""
+        message = messaging.Message(
+            topic=fcm_topic,
+            notification=messaging.Notification(
+                title=summary.headline,
+                body=body_preview,
+                image=article.image_url,
+            ),
+            data={
+                "url_hash": article.url_hash,
+                "category": summary.category,
+                "topic": topic_slug,
+                "original_url": article.url,
+            },
+        )
+        try:
+            messaging.send(message)
+            logger.info("Push FCM enviado a %s -> %s", fcm_topic, summary.headline)
+            return True
+        except Exception as exc:
+            logger.warning("No se pudo enviar push FCM a %s: %s", fcm_topic, exc)
+            return False

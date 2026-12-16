@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from src.ai_processor import NewsSummarySchema
 from src.dedup import compute_url_hash, normalize_url
-from src.feeds import strip_html
+from src.feeds import _extract_image_url, strip_html
 
 
 class TestDedup(unittest.TestCase):
@@ -29,6 +29,18 @@ class TestFeedsHelpers(unittest.TestCase):
         raw = "<p>Sedapal anunci&oacute; <strong>corte de agua</strong> en   Lima.</p>"
         self.assertEqual(strip_html(raw), "Sedapal anunció corte de agua en Lima.")
 
+    def test_extract_image_url_from_media_content(self) -> None:
+        entry = {
+            "media_content": [
+                {"url": "https://elcomercio.pe/resizer/foto.jpg", "type": "image/jpeg"}
+            ]
+        }
+        self.assertEqual(_extract_image_url(entry), "https://elcomercio.pe/resizer/foto.jpg")
+
+    def test_extract_image_url_from_html_summary(self) -> None:
+        entry = {"summary": '<p><img src="https://rpp.pe/img/nota.png" /> Texto</p>'}
+        self.assertEqual(_extract_image_url(entry), "https://rpp.pe/img/nota.png")
+
 
 class TestNewsSummarySchema(unittest.TestCase):
     def test_valid_schema(self) -> None:
@@ -41,9 +53,11 @@ class TestNewsSummarySchema(unittest.TestCase):
                 "• El desembolso se realizará en hasta cuatro armadas mensuales.",
                 "El trámite será 100% virtual y gratuito en el portal oficial.",
             ],
+            alert_topics=["afp_cts"],
         )
         self.assertEqual(len(summary.bullet_points), 3)
         self.assertFalse(summary.bullet_points[0].startswith("-"))
+        self.assertEqual(summary.alert_topics, ["afp_cts"])
 
     def test_invalid_bullet_count_raises(self) -> None:
         with self.assertRaises(ValidationError):

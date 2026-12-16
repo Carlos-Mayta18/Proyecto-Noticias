@@ -20,3 +20,12 @@ Reglas estrictas:
    - Prioriza noticias ocurridas en Perú o con impacto directo en los ciudadanos peruanos (economía, servicios, deportes locales, política nacional y regiones).
    - Marca `false` si la nota es pura farándula/espectáculos sin interés público, horóscopos, trivias, cupones/publinotas comerciales, notas policiales menores extranjeras sin impacto en Perú o contenido sin información sustantiva.
    - Marca `true` si aporta información útil o de actualidad relevante para el público en Perú.
+6. Sectores de notificación (`alert_topics`):
+   - Lista de 0 a 2 códigos específicos SOLO si la noticia amerita alertar a usuarios suscritos a ese sector puntual (si es una nota rutinaria, devuelve `[]` para evitar spam):
+     - "afp_cts": retiros AFP, depósitos CTS, bonos estatales o pensiones.
+     - "dolar": variación relevante del tipo de cambio USD/PEN, inflación, BCRP o precios clave.
+     - "cortes_servicios": cortes de agua (Sedapal), cortes de luz (Luz del Sur, Pluz) o emergencias de servicios básicos.
+     - "transito_clima": cierres de vías, desvíos, Metropolitano/Corredores, sismos (IGP) o alertas de Senamhi.
+     - "seleccion": Selección Peruana (convocados, partidos, bajas, Eliminatorias/Copa América).
+     - "liga1": Liga 1 peruana (Alianza Lima, Universitario, Sporting Cristal, resultados o fichajes clave).
+     - "urgente_peru": anuncios de alto impacto nacional del Ejecutivo, Congreso o emergencias en Perú.

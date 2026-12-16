@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 USER_AGENT = "AlGranoPeruBot/1.0 (+https://github.com/Carlos-Mayta18/Proyecto-Noticias)"
 HTML_TAG_RE = re.compile(r"<[^>]+>")
+IMG_SRC_RE = re.compile(r'<img[^>]+src=["\']([^"\']+)["\']', re.IGNORECASE)
 WHITESPACE_RE = re.compile(r"\s+")
 
 
@@ -38,6 +39,7 @@ class RawArticle:
     source_name: str
     default_category: str
     published_at: datetime
+    image_url: str | None = None
 
 
 PERU_RSS_FEEDS: tuple[FeedSource, ...] = (
@@ -127,6 +129,59 @@ def _parse_published_at(entry: dict) -> datetime:
     return datetime.now(tz=timezone.utc)
 
 
+def _extract_image_url(entry: dict) -> str | None:
+    """Extrae la imagen principal desde media:content, media:thumbnail, enclosure o HTML."""
+    media_content = entry.get("media_content") or []
+    for item in media_content:
+        if isinstance(item, dict):
+            url = (item.get("url") or "").strip()
+            media_type = (item.get("type") or "").lower()
+            if url.startswith(("http://", "https://")) and (
+                not media_type or media_type.startswith("image/")
+            ):
+                return url
+
+    media_thumbnail = entry.get("media_thumbnail") or []
+    for item in media_thumbnail:
+        if isinstance(item, dict):
+            url = (item.get("url") or "").strip()
+            if url.startswith(("http://", "https://")):
+                return url
+
+    for enclosure in entry.get("enclosures") or []:
+        if isinstance(enclosure, dict):
+            url = (enclosure.get("href") or enclosure.get("url") or "").strip()
+            enc_type = (enclosure.get("type") or "").lower()
+            if url.startswith(("http://", "https://")) and (
+                not enc_type or enc_type.startswith("image/")
+            ):
+                return url
+
+    for link in entry.get("links") or []:
+        if isinstance(link, dict):
+            href = (link.get("href") or "").strip()
+            link_type = (link.get("type") or "").lower()
+            if href.startswith(("http://", "https://")) and link_type.startswith("image/"):
+                return href
+
+    raw_html_candidates = [
+        entry.get("summary") or "",
+        entry.get("description") or "",
+    ]
+    for block in entry.get("content") or []:
+        if isinstance(block, dict) and block.get("value"):
+            raw_html_candidates.append(block["value"])
+
+    for raw_html in raw_html_candidates:
+        match = IMG_SRC_RE.search(raw_html)
+        if match:
+            candidate = html.unescape(match.group(1)).strip()
+            if candidate.startswith(("http://", "https://")):
+                return candidate
+
+    return None
+
+
 def _extract_entry_text(entry: dict) -> str:
     parts: list[str] = []
     summary = entry.get("summary") or entry.get("description") or ""
@@ -194,6 +249,7 @@ def fetch_feed_articles(
                 source_name=source_name,
                 default_category=source.default_category,
                 published_at=_parse_published_at(entry),
+                image_url=_extract_image_url(entry),
             )
         )
 

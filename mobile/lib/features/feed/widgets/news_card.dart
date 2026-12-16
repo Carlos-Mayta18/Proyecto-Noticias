@@ -93,6 +93,32 @@ class NewsCard extends StatelessWidget {
               ),
             ),
           ),
+          // Imagen principal de la noticia (si el RSS la proporciona)
+          if (article.imageUrl != null)
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Image.network(
+                article.imageUrl!,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Container(
+                    color: isDark
+                        ? const Color(0xFF26211F)
+                        : const Color(0xFFF0EAE1),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.image_outlined,
+                      size: 32,
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.35,
+                      ),
+                    ),
+                  );
+                },
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Column(

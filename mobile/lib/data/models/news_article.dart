@@ -13,6 +13,8 @@ class NewsArticle {
     required this.publishedAt,
     required this.createdAt,
     required this.isActive,
+    this.imageUrl,
+    this.alertTopics = const <String>[],
   });
 
   final String urlHash;
@@ -24,6 +26,8 @@ class NewsArticle {
   final DateTime publishedAt;
   final DateTime createdAt;
   final bool isActive;
+  final String? imageUrl;
+  final List<String> alertTopics;
 
   factory NewsArticle.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc,
@@ -44,6 +48,20 @@ class NewsArticle {
             .toList(growable: false)
         : const <String>[];
 
+    final rawTopics = data['alert_topics'];
+    final topics = rawTopics is Iterable
+        ? rawTopics
+            .map((item) => item.toString().trim())
+            .where((item) => item.isNotEmpty)
+            .toList(growable: false)
+        : const <String>[];
+
+    final rawImage = (data['image_url'] as String?)?.trim();
+    final imageUrl = rawImage != null &&
+            (rawImage.startsWith('http://') || rawImage.startsWith('https://'))
+        ? rawImage
+        : null;
+
     return NewsArticle(
       urlHash: (data['url_hash'] as String?)?.trim().isNotEmpty == true
           ? (data['url_hash'] as String).trim()
@@ -56,6 +74,8 @@ class NewsArticle {
       publishedAt: _parseTimestamp(data['published_at']),
       createdAt: _parseTimestamp(data['created_at']),
       isActive: data['is_active'] as bool? ?? true,
+      imageUrl: imageUrl,
+      alertTopics: topics,
     );
   }
 

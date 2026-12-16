@@ -6,6 +6,7 @@ import '../../core/widgets/peru_brand_widgets.dart';
 import '../../data/models/news_article.dart';
 import '../../data/models/news_category.dart';
 import '../../data/repositories/news_repository.dart';
+import '../alerts/alerts_screen.dart';
 import '../categories/category_filter_bar.dart';
 import '../settings/legal_screen.dart';
 import 'widgets/inline_banner_ad.dart';
@@ -200,6 +201,17 @@ class _FeedScreenState extends State<FeedScreen> {
                   ],
                 ),
                 actions: [
+                  IconButton(
+                    tooltip: 'Alertas por sector',
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AlertsScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.notifications_active_outlined),
+                  ),
                   IconButton(
                     tooltip: 'Actualizar noticias',
                     onPressed: _loadInitial,

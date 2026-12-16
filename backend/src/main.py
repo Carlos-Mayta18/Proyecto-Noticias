@@ -101,6 +101,7 @@ def run_pipeline() -> int:
     saved_count = 0
     skipped_irrelevant = 0
     failed_count = 0
+    notified_topics: set[str] = set()
 
     for article in candidates:
         summary = processor.summarize(article)
@@ -127,6 +128,11 @@ def run_pipeline() -> int:
         try:
             repo.save_article(article, summary)
             saved_count += 1
+            # Anti-spam: máximo 1 notificación push por sector específico en cada corrida
+            for topic_slug in summary.alert_topics:
+                if topic_slug not in notified_topics:
+                    if repo.send_topic_alert(topic_slug, article, summary):
+                        notified_topics.add(topic_slug)
         except Exception as exc:
             failed_count += 1
             logger.error("Error al guardar en Firestore (%s): %s", article.url_hash, exc)
