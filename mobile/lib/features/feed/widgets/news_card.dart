@@ -251,58 +251,53 @@ class _EditorialCategoryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Container(
+    return SizedBox(
+      height: 148,
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [
-                  accent.withValues(alpha: 0.34),
-                  accent.withValues(alpha: 0.14),
-                ]
-              : [
-                  accent.withValues(alpha: 0.14),
-                  accent.withValues(alpha: 0.04),
-                ],
-        ),
-        border: Border(
-          bottom: BorderSide(
-            color: accent.withValues(alpha: isDark ? 0.28 : 0.14),
-          ),
-        ),
-      ),
       child: Stack(
+        fit: StackFit.expand,
         children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _EditorialPatternPainter(
-                color: accent.withValues(alpha: isDark ? 0.14 : 0.08),
+          Image.asset(
+            article.category.coverAssetPath,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => Container(
+              color: accent.withValues(alpha: isDark ? 0.3 : 0.16),
+            ),
+          ),
+          // Degradado sutil inferior para que las etiquetas sean 100% legibles
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.05),
+                  Colors.black.withValues(alpha: 0.45),
+                ],
               ),
             ),
           ),
           Positioned(
-            right: -10,
-            top: -12,
-            child: Icon(
-              article.category.icon,
-              size: 74,
-              color: accent.withValues(alpha: isDark ? 0.14 : 0.09),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+            left: 14,
+            right: 14,
+            bottom: 12,
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
+                    horizontal: 11,
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
                     color: accent,
                     borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.22),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -331,24 +326,22 @@ class _EditorialCategoryHeader extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.black.withValues(alpha: 0.28)
-                        : Colors.white.withValues(alpha: 0.85),
+                    color: Colors.black.withValues(alpha: 0.58),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.schedule_rounded,
                         size: 12,
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: Colors.white,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         formatTimeAgo(article.publishedAt),
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: Colors.white,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -362,29 +355,4 @@ class _EditorialCategoryHeader extends StatelessWidget {
       ),
     );
   }
-}
-
-class _EditorialPatternPainter extends CustomPainter {
-  const _EditorialPatternPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    const spacing = 22.0;
-    for (var x = 8.0; x < size.width; x += spacing) {
-      final path = Path()
-        ..moveTo(x, size.height * 0.5 - 3)
-        ..lineTo(x + 3, size.height * 0.5)
-        ..lineTo(x, size.height * 0.5 + 3)
-        ..lineTo(x - 3, size.height * 0.5)
-        ..close();
-      canvas.drawPath(path, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _EditorialPatternPainter oldDelegate) =>
-      oldDelegate.color != color;
 }

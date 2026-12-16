@@ -7,6 +7,7 @@ enum NewsCategory {
     subtitle: 'Lo más importante del Perú ahora',
     icon: Icons.auto_awesome_rounded,
     color: Color(0xFFC8102E),
+    coverAssetPath: 'assets/images/cover_actualidad.jpg',
   ),
   economia(
     slug: 'economia',
@@ -14,6 +15,7 @@ enum NewsCategory {
     subtitle: 'AFP, CTS, tipo de cambio y tu bolsillo',
     icon: Icons.savings_rounded,
     color: Color(0xFF0F766E),
+    coverAssetPath: 'assets/images/cover_economia.jpg',
   ),
   alertas(
     slug: 'alertas',
@@ -21,6 +23,7 @@ enum NewsCategory {
     subtitle: 'Agua, luz, tránsito y servicios',
     icon: Icons.notifications_active_rounded,
     color: Color(0xFFD95F02),
+    coverAssetPath: 'assets/images/cover_alertas.jpg',
   ),
   deportes(
     slug: 'deportes',
@@ -28,6 +31,7 @@ enum NewsCategory {
     subtitle: 'Liga 1, Selección y peruanos',
     icon: Icons.sports_soccer_rounded,
     color: Color(0xFF1D4ED8),
+    coverAssetPath: 'assets/images/cover_deportes.jpg',
   ),
   actualidad(
     slug: 'actualidad',
@@ -35,6 +39,7 @@ enum NewsCategory {
     subtitle: 'Actualidad nacional y regiones',
     icon: Icons.location_city_rounded,
     color: Color(0xFF9A3412),
+    coverAssetPath: 'assets/images/cover_actualidad.jpg',
   );
 
   const NewsCategory({
@@ -43,6 +48,7 @@ enum NewsCategory {
     required this.subtitle,
     required this.icon,
     required this.color,
+    required this.coverAssetPath,
   });
 
   final String? slug;
@@ -50,6 +56,7 @@ enum NewsCategory {
   final String subtitle;
   final IconData icon;
   final Color color;
+  final String coverAssetPath;
 
   static NewsCategory fromSlug(String? value) {
     final normalized = value?.trim().toLowerCase();

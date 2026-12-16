@@ -81,8 +81,15 @@ void main() {
 
     expect(find.text('Al Grano Perú'), findsOneWidget);
     expect(find.text('SBS publica cronograma de retiro AFP'), findsOneWidget);
-    expect(find.text('Selección Peruana anuncia lista de convocados'), findsOneWidget);
     expect(find.text('Fuente: Gestión'), findsOneWidget);
+    expect(find.byType(Image), findsWidgets);
+
+    await tester.scrollUntilVisible(
+      find.text('Selección Peruana anuncia lista de convocados'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Selección Peruana anuncia lista de convocados'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilterChip, 'Economía'));
     await tester.pumpAndSettle();
