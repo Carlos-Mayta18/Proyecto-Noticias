@@ -107,6 +107,9 @@ def run_pipeline() -> int:
         skipped_irrelevant,
         failed_count,
     )
+    if failed_count > 0 and saved_count == 0 and skipped_irrelevant == 0:
+        logger.error("Todas las noticias candidatas fallaron al procesarse.")
+        return 1
     return 0
 
 

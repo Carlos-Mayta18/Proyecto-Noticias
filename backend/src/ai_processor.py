@@ -57,7 +57,7 @@ class NewsSummarySchema(BaseModel):
 class GeminiNewsProcessor:
     """Cliente encapsulado para resumir noticias con Google Gemini."""
 
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str, model: str = "gemini-3.5-flash-lite") -> None:
         if not api_key:
             raise ValueError(
                 "Falta GEMINI_API_KEY. Configúrala en backend/.env o en GitHub Secrets."

@@ -84,7 +84,7 @@ flowchart TD
 2. **Backend de Ingesta y Procesamiento (Python + IA):**
    - Consulta canales RSS públicos de medios peruanos configurados.
    - Calcula un **hash determinístico (SHA-256)** de la URL normalizada de cada artículo y verifica su existencia en Firestore antes de invocar a la IA (ahorrando tokens y evitando duplicados).
-   - Envía únicamente noticias nuevas a la **API de Google Gemini** (mediante el SDK oficial `google-genai` con `gemini-2.5-flash` desde Google AI Studio) usando *Structured Outputs* para garantizar **JSON estructurado**: titular directo, exactamente 3 puntos clave y clasificación en una de las categorías válidas.
+   - Envía únicamente noticias nuevas a la **API de Google Gemini** (mediante el SDK oficial `google-genai` con `gemini-3.5-flash-lite` desde Google AI Studio) usando *Structured Outputs* para garantizar **JSON estructurado**: titular directo, exactamente 3 puntos clave y clasificación en una de las categorías válidas.
 3. **Base de Datos Central (Firebase Firestore):**
    - Almacena las tarjetas ya curadas usando el `url_hash` como ID del documento.
    - Protegida mediante **Firestore Security Rules**: solo el script backend (autenticado con Firebase Admin SDK) tiene permisos de escritura; la app móvil únicamente tiene permisos de lectura.
@@ -123,7 +123,7 @@ Colección principal: `news` (ID de documento: `<sha256_de_url_normalizada>`)
 | :--- | :--- | :--- |
 | **Orquestación / CI-CD** | GitHub Actions | Ejecución programada horaria (`cron`), ejecuciones manuales (`workflow_dispatch`) y gestión segura de secretos. |
 | **Backend de Ingesta** | Python 3.11+ | Lectura de RSS (`feedparser`), normalización/hashing (`hashlib`), peticiones HTTP (`httpx` / `requests`), validación de esquema (`pydantic`) y escritura en DB (`firebase-admin`). |
-| **Procesamiento IA** | Google Gemini API (`google-genai`) | Modelo `gemini-2.5-flash` (vía Google AI Studio) con *Structured Outputs* (Pydantic) para resúmenes neutrales en JSON limpio y bajo costo. |
+| **Procesamiento IA** | Google Gemini API (`google-genai`) | Modelo `gemini-3.5-flash-lite` (vía Google AI Studio) con *Structured Outputs* (Pydantic) para resúmenes neutrales en JSON limpio y bajo costo. |
 | **Base de Datos** | Firebase Firestore | Base de datos NoSQL serverless, consultas paginadas e indexadas por categoría/fecha, con reglas de seguridad estrictas de solo lectura para clientes. |
 | **Aplicación Móvil** | Flutter (Dart) | Interfaz multiplataforma (prioridad Android / Google Play), consumo de Firestore (`cloud_firestore`), gestión de estado (Riverpod o Provider) y apertura de fuentes externas (`url_launcher`). |
 | **Monetización** | Google AdMob | SDK oficial `google_mobile_ads` para Banners y Native Ads intercalados en el feed. |
@@ -188,7 +188,7 @@ proyecto-noticias/
 | Variable / Secret | Requerida | Descripción |
 | :--- | :---: | :--- |
 | `GEMINI_API_KEY` | Sí | Clave de API generada en Google AI Studio (`aistudio.google.com`). |
-| `GEMINI_MODEL` | No | Modelo de Gemini a utilizar (por defecto `gemini-2.5-flash`; permite cambiar a `gemini-2.5-flash-lite` u otro sin tocar código). |
+| `GEMINI_MODEL` | No | Modelo de Gemini a utilizar (por defecto `gemini-3.5-flash-lite`; permite cambiar a `gemini-3.5-flash-lite-lite` u otro sin tocar código). |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Sí | Contenido JSON (o codificado en Base64) de la cuenta de servicio de Firebase Admin SDK con permisos de escritura en Firestore. |
 | `MAX_ARTICLES_PER_RUN` | No | Límite máximo de noticias nuevas a procesar por ejecución para controlar presupuesto de tokens (p. ej., `15`). |
 | `LOG_LEVEL` | No | Nivel de trazabilidad del script (`INFO`, `DEBUG`, `WARNING`). |
@@ -223,7 +223,7 @@ proyecto-noticias/
 - [ ] Inicializar estructura de carpetas del monorepo y configurar `.gitignore`.
 - [ ] Crear proyecto en **Firebase** y habilitar **Cloud Firestore** en modo producción.
 - [ ] Generar cuenta de servicio (Admin SDK) para el backend y registrar app Android para Flutter.
-- [ ] Obtener clave de API en **Google AI Studio** (`GEMINI_API_KEY`) para usar `gemini-2.5-flash`.
+- [ ] Obtener clave de API en **Google AI Studio** (`GEMINI_API_KEY`) para usar `gemini-3.5-flash-lite`.
 - [ ] Crear cuenta y aplicación en **Google AdMob** (trabajar inicialmente con IDs de prueba).
 - [ ] Configurar **GitHub Secrets** en el repositorio.
 
