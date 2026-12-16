@@ -4,6 +4,7 @@
 !.env.example
 *serviceAccount*.json
 *firebase-adminsdk*.json
+mobile/android/app/google-services.json
 
 # Python
 __pycache__/
