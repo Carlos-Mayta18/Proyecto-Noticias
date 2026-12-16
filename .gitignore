@@ -1,0 +1,49 @@
+# Environment variables & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/app/debug/
+mobile/android/app/profile/
+mobile/android/app/release/
+
+# Android signing secrets
+*.jks
+*.keystore
+key.properties
+
+# Firebase local cache
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# IDE & OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
