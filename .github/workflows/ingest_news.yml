@@ -1,0 +1,56 @@
+name: Ingesta Horaria de Noticias (Perú)
+
+on:
+  schedule:
+    # Se ejecuta cada hora en el minuto 0 (UTC)
+    - cron: "0 * * * *"
+  workflow_dispatch:
+    inputs:
+      max_articles:
+        description: "Máximo de noticias nuevas a procesar en esta corrida"
+        required: false
+        default: "15"
+        type: string
+      dry_run:
+        description: "Modo prueba (true = no escribe en Firestore)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: news-ingestion-pipeline
+  cancel-in-progress: false
+
+jobs:
+  ingest-news:
+    name: Leer RSS, resumir con Gemini y guardar en Firestore
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "backend/requirements.txt"
+
+      - name: Instalar dependencias
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ejecutar pipeline de ingesta
+        working-directory: backend
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          MAX_ARTICLES_PER_RUN: ${{ inputs.max_articles || '15' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          LOG_LEVEL: INFO
+        run: python -m src.main

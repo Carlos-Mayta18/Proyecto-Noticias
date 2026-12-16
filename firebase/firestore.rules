@@ -1,0 +1,82 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Al Grano Perú
+// ===============================================================
+//
+// Collection: news
+// Document ID: {urlHash} (SHA-256 hex digest of normalized article URL)
+// Write Access: Backend Python ingestion pipeline ONLY via Firebase Admin SDK
+//               (Admin SDK bypasses Security Rules; all client writes are denied).
+// Read Access:  Public read-only for active articles (is_active == true),
+//               explicitly requested for the unauthenticated Flutter news feed.
+// Fields:
+//   - url_hash: string (required, 64-char hex SHA-256, immutable)
+//   - original_url: string (required, http/https URL of source article)
+//   - source_name: string (required, Peruvian media outlet name)
+//   - category: string (required, one of: 'economia', 'alertas', 'deportes', 'actualidad')
+//   - headline: string (required, neutral non-clickbait headline)
+//   - bullet_points: list<string> (required, exactly 3 key summary points)
+//   - published_at: timestamp (required, original publication time; used for DESC ordering)
+//   - created_at: timestamp (required, ingestion timestamp, immutable)
+//   - is_active: bool (required, visibility flag; only true documents are readable)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated (reserved for future features)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the news document is marked active for public display.
+    // Kept as a direct field comparison so Firestore's query constraint
+    // analyzer can statically prove `.where('is_active', '==', true)`.
+    function isActiveArticle() {
+      return resource.data.is_active == true;
+    }
+
+    // Enforce bounded pagination on list queries to prevent unbounded scraping
+    // and excessive read billing (DoS mitigation).
+    function isValidPageSize(maxLimit) {
+      return request.query.limit != null &&
+             request.query.limit > 0 &&
+             request.query.limit <= maxLimit;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public read-only news feed.
+    // All writes are performed server-side via Firebase Admin SDK.
+    match /news/{urlHash} {
+      // Single-document read: only active articles are accessible.
+      allow get: if isActiveArticle();
+
+      // Collection query: requires `.where('is_active', '==', true)` and
+      // an explicit `.limit(N)` where 1 <= N <= 50.
+      // Compatible with optional `.where('category', '==', ...)` and
+      // `.orderBy('published_at', 'desc')`.
+      allow list: if isActiveArticle() && isValidPageSize(50);
+
+      // Explicitly deny all client writes (create, update, delete).
+      allow create, update, delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny (Catch-All)
+    // ===============================================================
+    // Explicitly deny all reads and writes to any other collection,
+    // document, or nested subcollection.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
